@@ -126,8 +126,8 @@ footer .on { color: var(--fg); } footer .on::before { content: "● "; color: va
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
-// ---- Statistiques Google Analytics 4 : ton identifiant de mesure, ex. "G-ABC123XYZ" ----
-const GA_ID = "";
+// ---- Statistiques Google Analytics 4 : balise Google ("GTM-…") ou ID de mesure ("G-…") ----
+const GA_ID = "GTM-N4C5ND2F";
 
 // ---- Tes liens : ajoute / retire / réordonne ici ----
 const LINKS = [
@@ -181,9 +181,11 @@ function loadGA() {
   gtag("js", new Date());
   const loc = new URL(location.href);
   if (ref && !loc.searchParams.has("utm_source")) { loc.searchParams.set("utm_source", ref); loc.searchParams.set("utm_medium", "lien"); }
-  gtag("config", GA_ID, { page_location: loc.href });
+  const isGtm = GA_ID.startsWith("GTM-");
+  if (isGtm) gtag("set", { page_location: loc.href }); // la balise Google lit la source ?ref= ici
+  else gtag("config", GA_ID, { page_location: loc.href });
   const s = document.createElement("script");
-  s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID;
+  s.async = true; s.src = "https://www.googletagmanager.com/" + (isGtm ? "gtm.js" : "gtag/js") + "?id=" + GA_ID;
   document.head.appendChild(s);
 }
 nav.addEventListener("click", (e) => {
