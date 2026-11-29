@@ -3,11 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Strawbang · liens</title>
+<title>Strawbang · links</title>
 <meta name="description" content="Strawbang — A French perspective on Thailand & beyond. Fullstack software engineer. Twitch, Instagram, portfolio, GitHub.">
 <meta name="theme-color" content="#0d0f14">
+<link rel="canonical" href="https://strawbang.github.io/">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!-- Aperçu lors d'un partage (Discord, WhatsApp, X, LinkedIn…) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Strawbang">
+<meta property="og:url" content="https://strawbang.github.io/">
 <meta property="og:title" content="Strawbang">
-<meta property="og:description" content="A French perspective on Thailand & beyond">
+<meta property="og:description" content="A French perspective on Thailand & beyond · Fullstack software engineer · creator">
+<meta property="og:image" content="https://strawbang.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="strawbang — A French perspective on Thailand & beyond">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@strawbang">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;500;800&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -75,7 +91,13 @@ nav { display: flex; flex-direction: column; gap: 12px; }
 .toast { min-height: 1.5em; color: var(--gold); font-size: 14px; text-align: center; }
 
 footer { display: flex; justify-content: space-between; color: var(--muted); font: 500 12px var(--display); letter-spacing: .14em; }
-footer .on { color: var(--fg); } footer .on::before { content: "● "; color: var(--accent); }
+footer .on.is-live { color: var(--fg); } footer .on.is-live::before { content: "● "; color: var(--accent); }
+
+/* Statut live Twitch (réel, vérifié toutes les 2 minutes) */
+.link.is-live { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
+.live-badge { display: inline-block; margin-right: 8px; padding: 1px 7px; border-radius: 4px; background: var(--accent); color: #fff;
+  font: 600 11px/1.6 var(--body); letter-spacing: .08em; vertical-align: 1px; animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .55; } }
 .lang { position: absolute; top: 40px; right: 22px; z-index: 1; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
   background: transparent; color: var(--muted); font: 500 12px var(--display); letter-spacing: .14em; cursor: pointer; }
 .lang:hover { color: var(--fg); border-color: var(--gold); }
@@ -92,7 +114,7 @@ footer .on { color: var(--fg); } footer .on::before { content: "● "; color: va
 .consent-btns { display: flex; gap: 10px; }
 .consent .btn { padding: 10px 14px; }
 .consent .btn-on { border-color: var(--accent); }
-@media (prefers-reduced-motion: reduce) { .link { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .link { transition: none; } .live-badge { animation: none; } }
 </style>
 </head>
 <body>
@@ -119,7 +141,7 @@ footer .on { color: var(--fg); } footer .on::before { content: "● "; color: va
     <button class="btn" id="btn-qr-dl" type="button" style="flex:none" data-i18n="qrDownload">Télécharger le QR code</button>
   </section>
 
-  <footer><span>BUILD · EXPLORE · CREATE · <span class="on">LIVE</span></span><span><button class="linkbtn" id="btn-cookies" type="button" hidden>COOKIES</button> © STRAWBANG</span></footer>
+  <footer><span>BUILD · EXPLORE · CREATE · <span class="on" id="footer-live">LIVE</span></span><span><button class="linkbtn" id="btn-cookies" type="button" hidden>COOKIES</button> © STRAWBANG</span></footer>
 </main>
 
 <aside class="consent" id="consent" hidden data-i18n-aria="consentLabel" aria-label="Cookies de mesure d'audience">
@@ -172,7 +194,7 @@ const T = {
     qrHelp: "Scanne pour ouvrir cette page sur ton téléphone", qrDownload: "Télécharger le QR code",
     consentLabel: "Cookies de mesure d'audience",
     consentText: "J'utilise Google Analytics (cookies) pour savoir d'où viennent les visiteurs. Rien d'autre, et tu peux changer d'avis à tout moment.",
-    refuse: "Refuser", accept: "Accepter", switchTo: "Switch to English",
+    refuse: "Refuser", accept: "Accepter", switchTo: "Switch to English", liveNow: "EN DIRECT",
     description: "Strawbang — A French perspective on Thailand & beyond. Fullstack software engineer. Twitch, Instagram, portfolio, GitHub."
   },
   en: {
@@ -181,7 +203,7 @@ const T = {
     qrHelp: "Scan to open this page on your phone", qrDownload: "Download the QR code",
     consentLabel: "Analytics cookies",
     consentText: "I use Google Analytics (cookies) to see where visitors come from. Nothing else, and you can change your mind at any time.",
-    refuse: "Decline", accept: "Accept", switchTo: "Passer en français",
+    refuse: "Decline", accept: "Accept", switchTo: "Passer en français", liveNow: "LIVE NOW",
     description: "Strawbang — A French perspective on Thailand & beyond. Fullstack software engineer. Twitch, Instagram, portfolio, GitHub."
   }
 };
@@ -196,11 +218,33 @@ if (!T[lang]) lang = "en";
 
 // ---- Rendu des liens ----
 const nav = document.getElementById("links");
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let liveTitle = null; // titre du stream quand strawbang est en live, sinon null
 function renderLinks() {
-  nav.innerHTML = LINKS.map(l => l.group ? `<h2 class="group">${tr(l.group)}</h2>` : `<a class="link${l.main ? " main" : ""}" href="${l.url}" target="_blank" rel="noopener">
+  nav.innerHTML = LINKS.map(l => {
+    if (l.group) return `<h2 class="group">${tr(l.group)}</h2>`;
+    const live = l.icon === "twitch" && liveTitle !== null;
+    const sub = live ? `<span><span class="live-badge">${T[lang].liveNow}</span>${esc(liveTitle)}</span>` : l.sub ? `<span>${tr(l.sub)}</span>` : "";
+    return `<a class="link${l.main ? " main" : ""}${live ? " is-live" : ""}" href="${l.url}" target="_blank" rel="noopener">
   <svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[l.icon] || ""}</svg>
-  <span class="txt"><b>${l.label}</b>${l.sub ? `<span>${tr(l.sub)}</span>` : ""}</span></a>`).join("");
+  <span class="txt"><b>${l.label}</b>${sub}</span></a>`;
+  }).join("");
 }
+
+// ---- Statut live Twitch (service public decapi.me, sans clé) ----
+const TWITCH = "strawbang";
+async function checkLive() {
+  try {
+    const get = (what) => fetch(`https://decapi.me/twitch/${what}/${TWITCH}`, { cache: "no-store" }).then(r => r.ok ? r.text() : "");
+    const uptime = (await get("uptime")).trim();
+    // En live, la réponse est une durée (« 1 hour, 4 minutes ») ; sinon « strawbang is offline » ou une erreur
+    const isLive = /\d/.test(uptime) && !/offline|error|not found|invalid/i.test(uptime);
+    const next = isLive ? ((await get("title")).trim() || "Twitch") : null;
+    if (next !== liveTitle) { liveTitle = next; renderLinks(); }
+    document.getElementById("footer-live").classList.toggle("is-live", isLive);
+  } catch (e) { /* service indisponible : on garde l'affichage normal */ }
+}
+checkLive(); setInterval(checkLive, 120000);
 function applyLang() {
   const t = T[lang];
   document.documentElement.lang = lang;
