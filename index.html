@@ -107,13 +107,16 @@ footer .on { color: var(--fg); } footer .on::before { content: "● "; color: va
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
+// ---- Statistiques (GoatCounter, sans cookies) : mets ton code ici, ex. "strawbang" ----
+const GOATCOUNTER = "";
+
 // ---- Tes liens : ajoute / retire / réordonne ici ----
 const LINKS = [
   { group: "Live & créa" },
   { label: "Twitch", sub: "twitch.tv/strawbang · les lives", url: "https://www.twitch.tv/strawbang", icon: "twitch", main: true },
   { label: "Instagram", sub: "@strawbang · photo & vidéo", url: "https://www.instagram.com/strawbang/", icon: "instagram" },
   { label: "Threads", sub: "@strawbang", url: "https://www.threads.net/@strawbang", icon: "threads" },
-  { label: "X", sub: "@strawbang", url: "https://x.com/strawbang", icon: "x" },               // ← adresse à confirmer
+  { label: "X", sub: "@strawbang", url: "https://x.com/strawbang", icon: "x" },
   { group: "Dev & pro" },
   { label: "Portfolio", sub: "djamel-bougouffa.com", url: "https://djamel-bougouffa.com/", icon: "globe", main: true },
   { label: "GitHub", sub: "github.com/Strawbang", url: "https://github.com/Strawbang", icon: "github" },
@@ -138,6 +141,18 @@ const nav = document.getElementById("links");
 nav.innerHTML = LINKS.map(l => l.group ? `<h2 class="group">${l.group}</h2>` : `<a class="link${l.main ? " main" : ""}" href="${l.url}" target="_blank" rel="noopener">
   <svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[l.icon] || ""}</svg>
   <span class="txt"><b>${l.label}</b><span>${l.sub}</span></span></a>`).join("");
+
+// ---- Statistiques : visites + clics sur chaque lien ----
+if (GOATCOUNTER) {
+  const s = document.createElement("script");
+  s.async = true; s.src = "https://gc.zgo.at/count.js";
+  s.dataset.goatcounter = `https://${GOATCOUNTER}.goatcounter.com/count`;
+  document.head.appendChild(s);
+  nav.addEventListener("click", (e) => {
+    const a = e.target.closest("a.link"); if (!a || !window.goatcounter || !window.goatcounter.count) return;
+    window.goatcounter.count({ path: "clic-" + a.querySelector("b").textContent.toLowerCase(), title: a.href, event: true });
+  });
+}
 
 // ---- Horloges Paris / Bangkok ----
 function clocks() {
