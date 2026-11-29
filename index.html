@@ -163,17 +163,20 @@ function clocks() {
 clocks(); setInterval(clocks, 30000);
 
 // ---- Partage, QR code ----
-const pageUrl = location.href.split("#")[0];
+// Adresse propre (sans ?ref=…) + une source dédiée pour le partage et le QR code
+const pageUrl = location.origin + location.pathname;
+const shareUrl = pageUrl + "?ref=partage";
+const qrUrl = pageUrl + "?ref=qr";
 const toast = (t) => { const el = document.getElementById("toast"); el.textContent = t; setTimeout(() => el.textContent = "", 3000); };
 document.getElementById("btn-share").addEventListener("click", async () => {
-  try { if (navigator.share) { await navigator.share({ title: "Strawbang", url: pageUrl }); return; } } catch (e) {}
-  try { await navigator.clipboard.writeText(pageUrl); toast("Lien copié !"); } catch (e) { toast(pageUrl); }
+  try { if (navigator.share) { await navigator.share({ title: "Strawbang", url: shareUrl }); return; } } catch (e) {}
+  try { await navigator.clipboard.writeText(shareUrl); toast("Lien copié !"); } catch (e) { toast(shareUrl); }
 });
 let qrSvg = "";
 document.getElementById("btn-qr").addEventListener("click", (e) => {
   const box = document.getElementById("qr"); const open = box.hidden;
   if (open && !qrSvg && window.qrcode) {
-    const qr = qrcode(0, "M"); qr.addData(pageUrl); qr.make();
+    const qr = qrcode(0, "M"); qr.addData(qrUrl); qr.make();
     qrSvg = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
     document.getElementById("qr-code").innerHTML = qrSvg;
   }
