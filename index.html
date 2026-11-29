@@ -76,6 +76,17 @@ nav { display: flex; flex-direction: column; gap: 12px; }
 
 footer { display: flex; justify-content: space-between; color: var(--muted); font: 500 12px var(--display); letter-spacing: .14em; }
 footer .on { color: var(--fg); } footer .on::before { content: "● "; color: var(--accent); }
+.linkbtn { background: none; border: 0; padding: 0; margin-right: 10px; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.linkbtn:hover { color: var(--fg); }
+
+/* Bandeau de consentement : Accepter et Refuser ont le même poids visuel (exigence CNIL) */
+.consent { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  width: min(460px, calc(100% - 32px)); padding: 16px 18px; border-radius: 16px; background: var(--card);
+  border: 1px solid var(--line); box-shadow: 0 12px 40px rgba(0,0,0,.5); z-index: 10; }
+.consent p { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
+.consent-btns { display: flex; gap: 10px; }
+.consent .btn { padding: 10px 14px; }
+.consent .btn-on { border-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .link { transition: none; } }
 </style>
 </head>
@@ -102,13 +113,21 @@ footer .on { color: var(--fg); } footer .on::before { content: "● "; color: va
     <button class="btn" id="btn-qr-dl" type="button" style="flex:none">Télécharger le QR code</button>
   </section>
 
-  <footer><span>BUILD · EXPLORE · CREATE · <span class="on">LIVE</span></span><span>© STRAWBANG</span></footer>
+  <footer><span>BUILD · EXPLORE · CREATE · <span class="on">LIVE</span></span><span><button class="linkbtn" id="btn-cookies" type="button" hidden>COOKIES</button> © STRAWBANG</span></footer>
 </main>
+
+<aside class="consent" id="consent" hidden aria-label="Cookies de mesure d'audience">
+  <p>J'utilise Google Analytics (cookies) pour savoir d'où viennent les visiteurs. Rien d'autre, et tu peux changer d'avis à tout moment.</p>
+  <div class="consent-btns">
+    <button class="btn" id="consent-no" type="button">Refuser</button>
+    <button class="btn btn-on" id="consent-yes" type="button">Accepter</button>
+  </div>
+</aside>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
-// ---- Statistiques (GoatCounter, sans cookies) : mets ton code ici, ex. "strawbang" ----
-const GOATCOUNTER = "";
+// ---- Statistiques Google Analytics 4 : ton identifiant de mesure, ex. "G-ABC123XYZ" ----
+const GA_ID = "";
 
 // ---- Tes liens : ajoute / retire / réordonne ici ----
 const LINKS = [
@@ -142,16 +161,48 @@ nav.innerHTML = LINKS.map(l => l.group ? `<h2 class="group">${l.group}</h2>` : `
   <svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[l.icon] || ""}</svg>
   <span class="txt"><b>${l.label}</b><span>${l.sub}</span></span></a>`).join("");
 
-// ---- Statistiques : visites + clics sur chaque lien ----
-if (GOATCOUNTER) {
+// ---- Statistiques : chargées seulement après accord (RGPD / CNIL) ----
+// ?ref=instagram devient la source « instagram » dans GA, puis disparaît de la barre d'adresse.
+const params = new URLSearchParams(location.search);
+const ref = params.get("ref");
+if (ref) { params.delete("ref"); history.replaceState(null, "", location.pathname + (params.size ? "?" + params : "") + location.hash); }
+
+const CONSENT_KEY = "strawbang-stats", CONSENT_DAYS = 395; // 13 mois maximum
+function readConsent() {
+  try { const c = JSON.parse(localStorage.getItem(CONSENT_KEY)); return c && Date.now() - c.t < CONSENT_DAYS * 864e5 ? c.v : null; } catch (e) { return null; }
+}
+function saveConsent(v) { try { localStorage.setItem(CONSENT_KEY, JSON.stringify({ v, t: Date.now() })); } catch (e) {} }
+
+let gaLoaded = false;
+function loadGA() {
+  if (gaLoaded || !GA_ID) return; gaLoaded = true;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { dataLayer.push(arguments); };
+  gtag("js", new Date());
+  const loc = new URL(location.href);
+  if (ref && !loc.searchParams.has("utm_source")) { loc.searchParams.set("utm_source", ref); loc.searchParams.set("utm_medium", "lien"); }
+  gtag("config", GA_ID, { page_location: loc.href });
   const s = document.createElement("script");
-  s.async = true; s.src = "https://gc.zgo.at/count.js";
-  s.dataset.goatcounter = `https://${GOATCOUNTER}.goatcounter.com/count`;
+  s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID;
   document.head.appendChild(s);
-  nav.addEventListener("click", (e) => {
-    const a = e.target.closest("a.link"); if (!a || !window.goatcounter || !window.goatcounter.count) return;
-    window.goatcounter.count({ path: "clic-" + a.querySelector("b").textContent.toLowerCase(), title: a.href, event: true });
-  });
+}
+nav.addEventListener("click", (e) => {
+  const a = e.target.closest("a.link"); if (!a || !gaLoaded) return;
+  gtag("event", "clic_lien", { link_text: a.querySelector("b").textContent, link_url: a.href });
+});
+
+const banner = document.getElementById("consent");
+function showBanner(show) { banner.hidden = !show; }
+document.getElementById("consent-yes").addEventListener("click", () => { saveConsent("oui"); showBanner(false); loadGA(); });
+document.getElementById("consent-no").addEventListener("click", () => {
+  const wasOn = gaLoaded; saveConsent("non"); showBanner(false);
+  if (wasOn) location.reload(); // coupe GA s'il tournait déjà
+});
+document.getElementById("btn-cookies").addEventListener("click", () => showBanner(true));
+if (GA_ID) {
+  document.getElementById("btn-cookies").hidden = false;
+  const c = readConsent();
+  if (c === "oui") loadGA(); else if (c === null) showBanner(true);
 }
 
 // ---- Horloges Paris / Bangkok ----
