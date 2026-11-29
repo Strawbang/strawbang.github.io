@@ -145,12 +145,14 @@ const LINKS = [
   { label: "X", sub: "@strawbang", url: "https://x.com/strawbang", icon: "x" },
   { group: "Dev & pro" },
   { label: "Portfolio", sub: "djamel-bougouffa.com", url: "https://djamel-bougouffa.com/", icon: "globe", main: true },
+  { label: "rustkit-ai", sub: { fr: "outils dev IA open source, en Rust", en: "open-source AI dev tools, built in Rust" }, url: "https://rustkit-ai.github.io/", icon: "code" },
+  { label: "Blog", sub: { fr: "IA, architecture, Rust", en: "AI, architecture, Rust" }, url: "https://djamel-bougouffa.com/blog", icon: "article" },
   { label: "GitHub", sub: "github.com/Strawbang", url: "https://github.com/Strawbang", icon: "github" },
-  { label: "LinkedIn", sub: "Djamel Bougouffa", url: "https://www.linkedin.com/in/djamel-bougouffa/", icon: "linkedin" },
-  { label: "dev.to", sub: { fr: "articles", en: "articles" }, url: "https://dev.to/strawbang", icon: "devto" },
-  { label: "Medium", sub: "@strawbang", url: "https://medium.com/@strawbang", icon: "medium" }
+  { label: "LinkedIn", sub: "Djamel Bougouffa", url: "https://www.linkedin.com/in/djamel-bougouffa/", icon: "linkedin" }
 ];
 const ICONS = {
+  code: '<path d="M8.7 16.6 4.1 12l4.6-4.6L7.3 6l-6 6 6 6 1.4-1.4Zm6.6 0 4.6-4.6-4.6-4.6L16.7 6l6 6-6 6-1.4-1.4Z"/>',
+  article: '<path d="M19 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Zm0 16H5V5h14v14ZM7 7h10v2H7V7Zm0 4h10v2H7v-2Zm0 4h7v2H7v-2Z"/>',
   twitch: '<path d="M4.3 2 3 5.4v13.8h4.7V22h2.6l2.8-2.8h4.2L23 13.5V2H4.3Zm16.8 10.6-3.4 3.4h-4.3l-2.9 2.9V16H6.6V3.9h14.5v8.7ZM18.3 6.6v5h-1.9v-5h1.9Zm-5.1 0v5h-1.9v-5h1.9Z"/>',
   instagram: '<path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4ZM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4ZM12 3.8c2.7 0 3 0 4 .1 2.7.1 4 1.4 4.1 4.1.1 1 .1 1.3.1 4s0 3-.1 4c-.1 2.7-1.4 4-4.1 4.1-1 .1-1.3.1-4 .1s-3 0-4-.1c-2.7-.1-4-1.4-4.1-4.1-.1-1-.1-1.3-.1-4s0-3 .1-4C4 5.3 5.3 4 8 3.9c1-.1 1.3-.1 4-.1ZM12 2c-2.7 0-3.1 0-4.1.1C4.2 2.2 2.2 4.2 2.1 7.9 2 8.9 2 9.3 2 12s0 3.1.1 4.1c.2 3.7 2.2 5.7 5.8 5.8 1 .1 1.4.1 4.1.1s3.1 0 4.1-.1c3.7-.2 5.7-2.2 5.8-5.8.1-1 .1-1.4.1-4.1s0-3.1-.1-4.1c-.2-3.7-2.2-5.7-5.8-5.8C15.1 2 14.7 2 12 2Z"/>',
   x: '<path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.9 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/>',

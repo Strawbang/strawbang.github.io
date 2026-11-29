@@ -15,7 +15,7 @@ Tout est dans `index.html`, tableau `LINKS` en haut du script :
 - Un texte peut être traduit : `sub: { fr: "les lives", en: "live streams" }`. Les autres textes de la page sont dans l'objet `T`.
 - `{ group: "Titre" }` crée une section.
 - `main: true` met le lien en avant (bord rouge).
-- Icônes disponibles : `twitch`, `instagram`, `threads`, `x`, `github`, `linkedin`, `globe`, `devto`, `medium`.
+- Icônes disponibles : `twitch`, `instagram`, `threads`, `x`, `github`, `linkedin`, `globe`, `code`, `article`, `devto`, `medium`.
 
 Un `git push` sur `main` met le site à jour en une minute environ.
 
