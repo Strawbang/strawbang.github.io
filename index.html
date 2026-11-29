@@ -141,14 +141,14 @@ const LINKS = [
   { group: { fr: "Live & créa", en: "Live & creative" } },
   { label: "Twitch", sub: { fr: "twitch.tv/strawbang · les lives", en: "twitch.tv/strawbang · live streams" }, url: "https://www.twitch.tv/strawbang", icon: "twitch", main: true },
   { label: "Instagram", sub: { fr: "@strawbang · photo & vidéo", en: "@strawbang · photo & video" }, url: "https://www.instagram.com/strawbang/", icon: "instagram" },
-  { label: "Threads", sub: "@strawbang", url: "https://www.threads.com/@strawbang", icon: "threads" },
-  { label: "X", sub: "@strawbang", url: "https://x.com/strawbang", icon: "x" },
+  { label: "Threads", url: "https://www.threads.com/@strawbang", icon: "threads" },
+  { label: "X", url: "https://x.com/strawbang", icon: "x" },
   { group: "Dev & pro" },
   { label: "Portfolio", sub: "djamel-bougouffa.com", url: "https://djamel-bougouffa.com/", icon: "globe", main: true },
   { label: "rustkit-ai", sub: { fr: "outils dev IA open source, en Rust", en: "open-source AI dev tools, built in Rust" }, url: "https://rustkit-ai.github.io/", icon: "code" },
   { label: "Blog", sub: { fr: "IA, architecture, Rust", en: "AI, architecture, Rust" }, url: "https://djamel-bougouffa.com/blog", icon: "article" },
-  { label: "GitHub", sub: "github.com/Strawbang", url: "https://github.com/Strawbang", icon: "github" },
-  { label: "LinkedIn", sub: "Djamel Bougouffa", url: "https://www.linkedin.com/in/djamel-bougouffa/", icon: "linkedin" }
+  { label: "GitHub", url: "https://github.com/Strawbang", icon: "github" },
+  { label: "LinkedIn", url: "https://www.linkedin.com/in/djamel-bougouffa/", icon: "linkedin" }
 ];
 const ICONS = {
   code: '<path d="M8.7 16.6 4.1 12l4.6-4.6L7.3 6l-6 6 6 6 1.4-1.4Zm6.6 0 4.6-4.6-4.6-4.6L16.7 6l6 6-6 6-1.4-1.4Z"/>',
@@ -199,7 +199,7 @@ const nav = document.getElementById("links");
 function renderLinks() {
   nav.innerHTML = LINKS.map(l => l.group ? `<h2 class="group">${tr(l.group)}</h2>` : `<a class="link${l.main ? " main" : ""}" href="${l.url}" target="_blank" rel="noopener">
   <svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[l.icon] || ""}</svg>
-  <span class="txt"><b>${l.label}</b><span>${tr(l.sub)}</span></span></a>`).join("");
+  <span class="txt"><b>${l.label}</b>${l.sub ? `<span>${tr(l.sub)}</span>` : ""}</span></a>`).join("");
 }
 function applyLang() {
   const t = T[lang];
