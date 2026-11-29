@@ -76,6 +76,11 @@ nav { display: flex; flex-direction: column; gap: 12px; }
 
 footer { display: flex; justify-content: space-between; color: var(--muted); font: 500 12px var(--display); letter-spacing: .14em; }
 footer .on { color: var(--fg); } footer .on::before { content: "● "; color: var(--accent); }
+.lang { position: absolute; top: 40px; right: 22px; z-index: 1; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
+  background: transparent; color: var(--muted); font: 500 12px var(--display); letter-spacing: .14em; cursor: pointer; }
+.lang:hover { color: var(--fg); border-color: var(--gold); }
+.lang:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.lang b { color: var(--fg); font-weight: 500; }
 .linkbtn { background: none; border: 0; padding: 0; margin-right: 10px; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .linkbtn:hover { color: var(--fg); }
 
@@ -93,34 +98,35 @@ footer .on { color: var(--fg); } footer .on::before { content: "● "; color: va
 <body>
 <main>
   <div class="vf" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <button class="lang" id="btn-lang" type="button"></button>
   <header>
     <div class="mark" aria-label="Strawbang"><span class="straw">straw</span><span class="bang">bang</span></div>
     <div class="thai" lang="th">สตรอว์แบง</div>
-    <p class="tagline">A French perspective on Thailand &amp; beyond<br>Fullstack software engineer · créateur</p>
-    <div class="clocks" id="clocks" aria-label="Heure à Paris et à Bangkok"></div>
+    <p class="tagline">A French perspective on Thailand &amp; beyond<br><span data-i18n="role">Fullstack software engineer · créateur</span></p>
+    <div class="clocks" id="clocks" data-i18n-aria="clocks" aria-label="Heure à Paris et à Bangkok"></div>
   </header>
 
-  <nav id="links" aria-label="Mes liens"></nav>
+  <nav id="links" data-i18n-aria="links" aria-label="Mes liens"></nav>
 
-  <section class="share" aria-label="Partager cette page">
-    <button class="btn" id="btn-share" type="button">Partager</button>
+  <section class="share" data-i18n-aria="shareSection" aria-label="Partager cette page">
+    <button class="btn" id="btn-share" type="button" data-i18n="share">Partager</button>
     <button class="btn" id="btn-qr" type="button" aria-expanded="false" aria-controls="qr">QR code</button>
   </section>
   <div class="toast" id="toast" role="status"></div>
   <section class="qr" id="qr" hidden>
     <div class="code" id="qr-code"></div>
-    <p>Scanne pour ouvrir cette page sur ton téléphone</p>
-    <button class="btn" id="btn-qr-dl" type="button" style="flex:none">Télécharger le QR code</button>
+    <p data-i18n="qrHelp">Scanne pour ouvrir cette page sur ton téléphone</p>
+    <button class="btn" id="btn-qr-dl" type="button" style="flex:none" data-i18n="qrDownload">Télécharger le QR code</button>
   </section>
 
   <footer><span>BUILD · EXPLORE · CREATE · <span class="on">LIVE</span></span><span><button class="linkbtn" id="btn-cookies" type="button" hidden>COOKIES</button> © STRAWBANG</span></footer>
 </main>
 
-<aside class="consent" id="consent" hidden aria-label="Cookies de mesure d'audience">
-  <p>J'utilise Google Analytics (cookies) pour savoir d'où viennent les visiteurs. Rien d'autre, et tu peux changer d'avis à tout moment.</p>
+<aside class="consent" id="consent" hidden data-i18n-aria="consentLabel" aria-label="Cookies de mesure d'audience">
+  <p data-i18n="consentText">J'utilise Google Analytics (cookies) pour savoir d'où viennent les visiteurs. Rien d'autre, et tu peux changer d'avis à tout moment.</p>
   <div class="consent-btns">
-    <button class="btn" id="consent-no" type="button">Refuser</button>
-    <button class="btn btn-on" id="consent-yes" type="button">Accepter</button>
+    <button class="btn" id="consent-no" type="button" data-i18n="refuse">Refuser</button>
+    <button class="btn btn-on" id="consent-yes" type="button" data-i18n="accept">Accepter</button>
   </div>
 </aside>
 
@@ -130,17 +136,18 @@ footer .on { color: var(--fg); } footer .on::before { content: "● "; color: va
 const GA_ID = "GTM-N4C5ND2F";
 
 // ---- Tes liens : ajoute / retire / réordonne ici ----
+// Un texte peut être unique ("…") ou traduit ({ fr: "…", en: "…" }).
 const LINKS = [
-  { group: "Live & créa" },
-  { label: "Twitch", sub: "twitch.tv/strawbang · les lives", url: "https://www.twitch.tv/strawbang", icon: "twitch", main: true },
-  { label: "Instagram", sub: "@strawbang · photo & vidéo", url: "https://www.instagram.com/strawbang/", icon: "instagram" },
+  { group: { fr: "Live & créa", en: "Live & creative" } },
+  { label: "Twitch", sub: { fr: "twitch.tv/strawbang · les lives", en: "twitch.tv/strawbang · live streams" }, url: "https://www.twitch.tv/strawbang", icon: "twitch", main: true },
+  { label: "Instagram", sub: { fr: "@strawbang · photo & vidéo", en: "@strawbang · photo & video" }, url: "https://www.instagram.com/strawbang/", icon: "instagram" },
   { label: "Threads", sub: "@strawbang", url: "https://www.threads.com/@strawbang", icon: "threads" },
   { label: "X", sub: "@strawbang", url: "https://x.com/strawbang", icon: "x" },
   { group: "Dev & pro" },
   { label: "Portfolio", sub: "djamel-bougouffa.com", url: "https://djamel-bougouffa.com/", icon: "globe", main: true },
   { label: "GitHub", sub: "github.com/Strawbang", url: "https://github.com/Strawbang", icon: "github" },
   { label: "LinkedIn", sub: "Djamel Bougouffa", url: "https://www.linkedin.com/in/djamel-bougouffa/", icon: "linkedin" },
-  { label: "dev.to", sub: "articles", url: "https://dev.to/strawbang", icon: "devto" },
+  { label: "dev.to", sub: { fr: "articles", en: "articles" }, url: "https://dev.to/strawbang", icon: "devto" },
   { label: "Medium", sub: "@strawbang", url: "https://medium.com/@strawbang", icon: "medium" }
 ];
 const ICONS = {
@@ -155,17 +162,66 @@ const ICONS = {
   threads: '<path d="M16.8 11.1c-.1 0-.2-.1-.3-.1-.2-3-1.9-4.7-4.6-4.7-1.6 0-3 .7-3.8 2l1.5 1c.6-.9 1.6-1.1 2.3-1.1 1 0 1.8.3 2.2.9.3.4.5 1 .6 1.7-.8-.1-1.6-.2-2.5-.1-2.5.1-4.1 1.6-4 3.6.1 1 .6 1.9 1.4 2.4.7.5 1.6.7 2.6.6 1.3-.1 2.3-.6 3-1.4.5-.7.9-1.5 1-2.6.6.4 1.1.9 1.3 1.5.4 1 .4 2.6-.9 3.9-1.1 1.1-2.5 1.6-4.5 1.6-2.3 0-4-.7-5.1-2.2C6.9 16.6 6.4 14.6 6.4 12s.5-4.6 1.6-5.9c1.1-1.4 2.8-2.2 5.1-2.2 2.3 0 4 .7 5.2 2.2.6.7 1 1.6 1.3 2.6l1.8-.5c-.4-1.3-.9-2.4-1.7-3.3C18.2 2.9 16 2 13.1 2 10.2 2 8 2.9 6.6 4.7 5.3 6.3 4.6 8.8 4.6 12s.7 5.7 2 7.3C8 21.1 10.2 22 13.1 22c2.6 0 4.3-.7 5.8-2.1 1.9-1.9 1.8-4.3 1.2-5.8-.5-1.2-1.6-2.2-3.3-3Zm-4.4 4.1c-1.1.1-2.2-.4-2.3-1.4 0-.8.6-1.6 2.3-1.7h.6c.6 0 1.2.1 1.7.2-.2 2.4-1.4 2.8-2.3 2.9Z"/>'
 };
 
+// ---- Textes de la page en français et en anglais ----
+const T = {
+  fr: {
+    role: "Fullstack software engineer · créateur", clocks: "Heure à Paris et à Bangkok", links: "Mes liens",
+    shareSection: "Partager cette page", share: "Partager", copied: "Lien copié !",
+    qrHelp: "Scanne pour ouvrir cette page sur ton téléphone", qrDownload: "Télécharger le QR code",
+    consentLabel: "Cookies de mesure d'audience",
+    consentText: "J'utilise Google Analytics (cookies) pour savoir d'où viennent les visiteurs. Rien d'autre, et tu peux changer d'avis à tout moment.",
+    refuse: "Refuser", accept: "Accepter", switchTo: "Switch to English",
+    description: "Strawbang — A French perspective on Thailand & beyond. Fullstack software engineer. Twitch, Instagram, portfolio, GitHub."
+  },
+  en: {
+    role: "Fullstack software engineer · creator", clocks: "Time in Paris and Bangkok", links: "My links",
+    shareSection: "Share this page", share: "Share", copied: "Link copied!",
+    qrHelp: "Scan to open this page on your phone", qrDownload: "Download the QR code",
+    consentLabel: "Analytics cookies",
+    consentText: "I use Google Analytics (cookies) to see where visitors come from. Nothing else, and you can change your mind at any time.",
+    refuse: "Decline", accept: "Accept", switchTo: "Passer en français",
+    description: "Strawbang — A French perspective on Thailand & beyond. Fullstack software engineer. Twitch, Instagram, portfolio, GitHub."
+  }
+};
+const tr = (v) => typeof v === "string" ? v : v[lang] || v.fr;
+
+// Langue : ?lang=en|fr, sinon le dernier choix, sinon la langue du téléphone (français -> fr, le reste -> en)
+const params = new URLSearchParams(location.search);
+const LANG_KEY = "strawbang-lang";
+let lang = params.get("lang");
+if (!T[lang]) { try { lang = localStorage.getItem(LANG_KEY); } catch (e) {} }
+if (!T[lang]) lang = (navigator.languages || [navigator.language || "fr"]).some(l => /^fr\b/i.test(l)) ? "fr" : "en";
+
 // ---- Rendu des liens ----
 const nav = document.getElementById("links");
-nav.innerHTML = LINKS.map(l => l.group ? `<h2 class="group">${l.group}</h2>` : `<a class="link${l.main ? " main" : ""}" href="${l.url}" target="_blank" rel="noopener">
+function renderLinks() {
+  nav.innerHTML = LINKS.map(l => l.group ? `<h2 class="group">${tr(l.group)}</h2>` : `<a class="link${l.main ? " main" : ""}" href="${l.url}" target="_blank" rel="noopener">
   <svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[l.icon] || ""}</svg>
-  <span class="txt"><b>${l.label}</b><span>${l.sub}</span></span></a>`).join("");
+  <span class="txt"><b>${l.label}</b><span>${tr(l.sub)}</span></span></a>`).join("");
+}
+function applyLang() {
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t[el.dataset.i18n]);
+  document.querySelectorAll("[data-i18n-aria]").forEach(el => el.setAttribute("aria-label", t[el.dataset.i18nAria]));
+  document.querySelector('meta[name="description"]').content = t.description;
+  const btn = document.getElementById("btn-lang");
+  btn.innerHTML = lang === "fr" ? "<b>FR</b> · EN" : "FR · <b>EN</b>";
+  btn.setAttribute("aria-label", t.switchTo);
+  renderLinks(); if (typeof clocks === "function") clocks();
+}
+document.getElementById("btn-lang").addEventListener("click", () => {
+  lang = lang === "fr" ? "en" : "fr";
+  try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+  applyLang();
+  if (gaLoaded) gtag("event", "changement_langue", { language: lang });
+});
+applyLang();
 
 // ---- Statistiques : chargées seulement après accord (RGPD / CNIL) ----
-// ?ref=instagram devient la source « instagram » dans GA, puis disparaît de la barre d'adresse.
-const params = new URLSearchParams(location.search);
+// ?ref=instagram devient la source « instagram » dans GA ; ?ref= et ?lang= disparaissent ensuite de la barre d'adresse.
 const ref = params.get("ref");
-if (ref) { params.delete("ref"); history.replaceState(null, "", location.pathname + (params.size ? "?" + params : "") + location.hash); }
+if (ref || params.has("lang")) { params.delete("ref"); params.delete("lang"); history.replaceState(null, "", location.pathname + (params.size ? "?" + params : "") + location.hash); }
 
 const CONSENT_KEY = "strawbang-stats", CONSENT_DAYS = 395; // 13 mois maximum
 function readConsent() {
@@ -211,7 +267,7 @@ if (GA_ID) {
 function clocks() {
   const now = new Date();
   document.getElementById("clocks").innerHTML = [["Paris", "Europe/Paris"], ["Bangkok", "Asia/Bangkok"]]
-    .map(([c, tz]) => `<span><small>${c}</small>${now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: tz })}</span>`).join("");
+    .map(([c, tz]) => `<span><small>${c}</small>${now.toLocaleTimeString(lang === "fr" ? "fr-FR" : "en-GB", { hour: "2-digit", minute: "2-digit", timeZone: tz })}</span>`).join("");
 }
 clocks(); setInterval(clocks, 30000);
 
@@ -223,7 +279,7 @@ const qrUrl = pageUrl + "?ref=qr";
 const toast = (t) => { const el = document.getElementById("toast"); el.textContent = t; setTimeout(() => el.textContent = "", 3000); };
 document.getElementById("btn-share").addEventListener("click", async () => {
   try { if (navigator.share) { await navigator.share({ title: "Strawbang", url: shareUrl }); return; } } catch (e) {}
-  try { await navigator.clipboard.writeText(shareUrl); toast("Lien copié !"); } catch (e) { toast(shareUrl); }
+  try { await navigator.clipboard.writeText(shareUrl); toast(T[lang].copied); } catch (e) { toast(shareUrl); }
 });
 let qrSvg = "";
 document.getElementById("btn-qr").addEventListener("click", (e) => {
