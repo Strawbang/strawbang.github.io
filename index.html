@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -185,12 +185,12 @@ const T = {
 };
 const tr = (v) => typeof v === "string" ? v : v[lang] || v.fr;
 
-// Langue : ?lang=en|fr, sinon le dernier choix, sinon la langue du téléphone (français -> fr, le reste -> en)
+// Langue : ?lang=en|fr, sinon le dernier choix fait avec le bouton, sinon anglais
 const params = new URLSearchParams(location.search);
 const LANG_KEY = "strawbang-lang";
 let lang = params.get("lang");
 if (!T[lang]) { try { lang = localStorage.getItem(LANG_KEY); } catch (e) {} }
-if (!T[lang]) lang = (navigator.languages || [navigator.language || "fr"]).some(l => /^fr\b/i.test(l)) ? "fr" : "en";
+if (!T[lang]) lang = "en";
 
 // ---- Rendu des liens ----
 const nav = document.getElementById("links");

@@ -21,7 +21,7 @@ Un `git push` sur `main` met le site à jour en une minute environ.
 
 ## Fonctions
 
-- Français / anglais : langue du téléphone par défaut, bouton FR · EN, ou forcée avec `?lang=en`
+- Anglais par défaut, français via le bouton FR · EN ou avec `?lang=fr`
 - Horloges Paris / Bangkok
 - Bouton « Partager » (menu natif sur mobile, copie du lien sur ordinateur)
 - QR code de la page, téléchargeable en SVG
